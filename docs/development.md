@@ -16,7 +16,7 @@ export DJANGO_SECRET_KEY=dev
 
 ## 動作確認
 
-サンプルアプリ `data` に対してコマンドを実行します。
+サンプルアプリ（`data` と `catalog`）に対してコマンドを実行します。
 
 ```bash
 uv run python manage.py generate_er --to-stdout
@@ -27,6 +27,12 @@ uv run python manage.py generate_er -w -j
 ```
 
 2 つ目のコマンドは `docs/er-diagram.md` に書き出します。このファイルは生成物なので `.gitignore` で除外しています。
+
+同じ名前のモデルの出力は、`-a` で両方のアプリを指定して確かめます。
+
+```bash
+uv run python manage.py generate_er --to-stdout -a data,catalog
+```
 
 ## リント
 
@@ -42,7 +48,9 @@ DJANGO_SECRET_KEY=dev uv run python manage.py test
 
 テストは `tests/` に置き、話題ごとに `tests/test_<話題>.py` というファイルに分けます。コマンドの出力は `tests/helpers.py` の `run_generate_er` で取得します。コマンドはデータベースに問い合わせないので、テストクラスは `SimpleTestCase` を使います。
 
-## サンプルアプリ `data` の内容
+## サンプルアプリの内容
+
+### `data`
 
 `data/models.py` は、コマンドの出力を確かめるためのモデル集です。区分ごとに次のモデルがあります。
 
@@ -59,6 +67,17 @@ DJANGO_SECRET_KEY=dev uv run python manage.py test
 | アンチパターン | `AntiPattern*`（繰り返しカラム、EAV、巨大テーブル、循環参照、論理削除、文字列による多態、float の金額、カンマ区切りリスト、インデックス不足など） |
 
 アンチパターンのモデルは今のところ検出対象ではなく、出力の見え方を確かめるために置いています。
+
+### `catalog`
+
+`catalog/models.py` は、別のアプリに同じ名前のモデルがあるときの出力を確かめるためのアプリです。
+
+| モデル | 内容 |
+|--------|------|
+| `Tag` | `data.Tag` と同じ名前のモデル。フィールドは `name` だけです |
+| `Product` | `catalog.Tag` への `ForeignKey` を持つモデル |
+
+`-a data,catalog` で実行すると、2 つの `Tag` は `data_Tag` と `catalog_Tag` というエンティティになります。`-a data` だけなら名前は重ならないので、`Tag` のままです。
 
 ## 既知の課題
 

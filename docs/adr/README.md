@@ -12,6 +12,7 @@
 | [0004](0004-default-scan-all-project-apps.md) | 対象アプリの既定値をプロジェクトの全アプリにする | 承認 |
 | [0005](0005-deprecation-warnings-opt-in-bilingual.md) | 非推奨パターンの警告を Markdown へは任意で含め、日英で出す | 承認 |
 | [0006](0006-documentation-language.md) | ドキュメントは日本語を既定にし、英語版も用意する | 承認 |
+| [0008](0008-entity-name-for-duplicate-models.md) | 同じ名前のモデルはアプリラベルを付けたエンティティ名にする | 承認 |
 
 ## 新しい ADR の追加
 
