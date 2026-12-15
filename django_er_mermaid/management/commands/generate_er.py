@@ -320,7 +320,7 @@ class Command(BaseCommand):
 
             # Model header
             lines.append(f"## {model_name}\n")
-            if doc_string and not doc_string.startswith(model_name):
+            if doc_string and not doc_string.startswith(f"{model_name}("):
                 lines.append(f"{doc_string}\n")
 
             # Table header
