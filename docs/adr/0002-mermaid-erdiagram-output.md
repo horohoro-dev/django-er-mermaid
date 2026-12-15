@@ -5,14 +5,14 @@
 
 ## 背景
 
-参考にした [django-erd-generator](https://pypi.org/project/django-erd-generator/) を含め、ER 図の出力形式には Graphviz（DOT）、PlantUML、画像ファイルなどの選択肢があります。生成した ER 図はリポジトリに置いて、仕様書として読まれることを想定しています。
+参考にした [django-erd-generator](https://pypi.org/project/django-erd-generator/) を含め、ER 図の出力形式には Graphviz（DOT）、PlantUML、画像ファイルなどの選択肢があります。利用者は生成した ER 図をリポジトリに置き、仕様書として読むことを想定しています。
 
 ## 決定
 
 ER 図は Mermaid の `erDiagram` 記法で出力し、データ辞書と合わせて 1 つの Markdown ファイルにまとめます。
 
 - フィールドの `help_text` を属性のコメントとして載せます。
-- 多対一の子側は、データベースで最小件数を強制できないため常に `}o`（0 件以上）とし、親側は `null` の有無で `||` と `o|` を使い分けます。
+- 多対一の子側は、データベースで最小件数を強制できないため常に `}o`（0 件以上）とし、親側は `null=False` なら `||`、`null=True` なら `o|` にします。
 
 ## 結果
 

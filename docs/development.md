@@ -28,7 +28,7 @@ uv run python manage.py generate_er -w -j
 
 2 つ目のコマンドは `docs/er-diagram.md` に書き出します。このファイルは生成物なので `.gitignore` で除外しています。
 
-## Lint
+## リント
 
 ```bash
 uv run ruff check .
@@ -43,7 +43,7 @@ uv run ruff check .
 | 基本的なリレーション | `Tag`、`Category`（自己参照）、`Author`、`Article`、`Profile`（一対一） |
 | 多対多 | `ArticleTag`、`Book`、`BookTag`（明示的な中間テーブル）、`UserFollow`（`symmetrical=False`） |
 | フィールド型の網羅 | `AllFieldTypes`、`MoreFieldTypes`、`UUIDModel`、`CustomPKModel`、`BigAutoPKModel`、`SmallAutoPKModel`、`GeneratedFieldModel` |
-| オプション・Meta | `FieldOptionsModel`、`MetaOptionsModel`、`EmptyModel`、`ModelWithLongName` |
+| フィールドのオプションと Meta | `FieldOptionsModel`、`MetaOptionsModel`、`EmptyModel`、`ModelWithLongName` |
 | 汎用リレーション | `Attachment`、`ArticleWithAttachments`、`UserActivity` |
 | 継承 | `TimestampMixin`（抽象）、`Post`、`Place` と `Restaurant`（多テーブル）、`PublishedArticle`（プロキシ） |
 | `on_delete` の種類 | `OnDeleteCascade`、`OnDeleteProtect`、`OnDeleteSetNull`、`OnDeleteSetDefault`、`OnDeleteDoNothing` |

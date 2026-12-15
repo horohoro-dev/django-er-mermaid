@@ -7,8 +7,8 @@ Generate Mermaid ER diagrams and data dictionaries from Django models.
 ## Features
 
 - **Mermaid ER Diagram**: Generate ER diagrams in Mermaid syntax with `help_text` annotations
-- **Data Dictionary**: Auto-generate comprehensive data dictionary tables
-- **Deprecation Warnings**: Detect deprecated patterns like `ForeignKey(unique=True)` and `unique_together`
+- **Data Dictionary**: Generate a field table for each model, with type, primary key (PK), foreign key (FK), nullability, uniqueness, and description
+- **Deprecation Warnings**: Detect two deprecated patterns, `ForeignKey(unique=True)` and `unique_together`
 - **Flexible Output**: Write to file or stdout
 
 > Column types are resolved through the active database connection, so they depend on your database backend (the example below uses PostgreSQL types).
@@ -53,6 +53,8 @@ python manage.py generate_er -a myapp
 python manage.py generate_er -a app1,app2,app3
 ```
 
+If `-a` is omitted, all apps are scanned except Django's built-in apps (`admin`, `auth`, `contenttypes`, `sessions`, `messages`, `staticfiles`) and this package itself.
+
 ### Deprecation Warnings
 
 ```bash
@@ -64,8 +66,11 @@ python manage.py generate_er -w -j
 ```
 
 Detects the following deprecated patterns:
+
 - `ForeignKey(unique=True)` → Use `OneToOneField` instead
 - `unique_together` → Use `UniqueConstraint` instead
+
+Warnings are always printed to the console. With `-w`, a warning table is also added at the top of the generated markdown.
 
 ## Output Example
 
@@ -96,11 +101,13 @@ erDiagram
 | username | varchar |  |  |  | ✓ | Username for login |
 | email | varchar |  |  |  |  | Email address |
 
+Headings and table column names in the ER diagram and data dictionary (Field, Type, etc.) stay in English even with `-j`.
+
 ## Options
 
 | Option | Short | Description |
 |--------|-------|-------------|
-| `--apps` | `-a` | Target apps (comma-separated). Default: all project apps |
+| `--apps` | `-a` | Target apps (comma-separated). Default: all apps except Django's built-in apps and this package |
 | `--output` | `-o` | Output file path. Default: `docs/er-diagram.md` |
 | `--to-stdout` |  | Print to stdout instead of file |
 | `--include-warnings` | `-w` | Include deprecation warnings in markdown |
