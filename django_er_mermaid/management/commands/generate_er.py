@@ -15,6 +15,7 @@ Usage:
     python manage.py generate_er -w             # Include warnings in markdown
 """
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -69,6 +70,8 @@ EXCLUDED_APPS = {
     "messages",
     "staticfiles",
 }
+
+NEWLINE_PATTERN = re.compile(r"\r\n|\n|\r")
 
 
 class Command(BaseCommand):
@@ -153,6 +156,14 @@ class Command(BaseCommand):
         except Exception:
             pass
         return field.__class__.__name__.lower()
+
+    def _escape_for_mermaid(self, text: str) -> str:
+        """Mermaid の erDiagram の属性コメントは、二重引用符の中に `"` と改行を書けない。"""
+        return NEWLINE_PATTERN.sub(" ", str(text).replace('"', "'"))
+
+    def _escape_for_table_cell(self, text: str) -> str:
+        """Markdown の表では、`|` は列の区切りになり、改行は行の終わりになる。"""
+        return NEWLINE_PATTERN.sub("<br>", str(text).replace("|", "\\|"))
 
     def _is_generic_field(self, field) -> bool:
         """Check if field is GenericForeignKey or GenericRelation."""
@@ -274,7 +285,7 @@ class Command(BaseCommand):
                     pk_mark = "FK" if not pk_mark else "PK,FK"
 
                 # Add help_text as comment
-                comment = f'"{help_text}"' if help_text else ""
+                comment = f'"{self._escape_for_mermaid(help_text)}"' if help_text else ""
                 lines.append(
                     f"        {data_type} {col_name} {pk_mark} {comment}".rstrip()
                 )
@@ -364,7 +375,7 @@ class Command(BaseCommand):
                 unique = "✓" if getattr(field, "unique", False) else ""
                 help_text = getattr(field, "help_text", "") or ""
 
-                lines.append(f"| {col_name} | {data_type} | {pk} | {fk} | {null} | {unique} | {help_text} |")
+                lines.append(f"| {col_name} | {data_type} | {pk} | {fk} | {null} | {unique} | {self._escape_for_table_cell(help_text)} |")
 
             lines.append("")
 

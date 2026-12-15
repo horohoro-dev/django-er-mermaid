@@ -961,3 +961,13 @@ class AntiPatternNoIndex(models.Model):
     external_id = models.CharField(max_length=100, help_text="External ID (frequently looked up, no index)")
     # Frequently sorted but no index
     priority = models.IntegerField(help_text="Priority (frequently sorted, no index)")
+
+
+# =============================================================================
+# help_text に特殊文字を含むモデル
+# =============================================================================
+class HelpTextSpecialChars(models.Model):
+    """Model whose help_text contains characters that need escaping"""
+    with_quote = models.CharField(max_length=100, help_text='Contains a "quoted" word')
+    with_pipe = models.CharField(max_length=100, help_text="Either a|b")
+    with_newline = models.TextField(help_text="First line\nSecond line")

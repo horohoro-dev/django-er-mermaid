@@ -64,6 +64,7 @@ DJANGO_SECRET_KEY=dev uv run python manage.py test
 | 継承 | `TimestampMixin`（抽象）、`Post`、`Place` と `Restaurant`（多テーブル）、`PublishedArticle`（プロキシ） |
 | `on_delete` の種類 | `OnDeleteCascade`、`OnDeleteProtect`、`OnDeleteSetNull`、`OnDeleteSetDefault`、`OnDeleteDoNothing` |
 | 非推奨パターン | `DeprecatedForeignKeyUnique`、`DeprecatedUniqueTogether` |
+| `help_text` の特殊文字 | `HelpTextSpecialChars`（`"`、`\|`、改行を含む `help_text` を持つ 3 フィールド） |
 | アンチパターン | `AntiPattern*`（繰り返しカラム、EAV、巨大テーブル、循環参照、論理削除、文字列による多態、float の金額、カンマ区切りリスト、インデックス不足など） |
 
 アンチパターンのモデルは今のところ検出対象ではなく、出力の見え方を確かめるために置いています。
