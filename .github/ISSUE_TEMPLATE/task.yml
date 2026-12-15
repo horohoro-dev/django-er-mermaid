@@ -1,5 +1,5 @@
 name: タスク
-description: 1つの PR で終わる大きさの作業。issue ループ（docs/development/loop-engineering.md）の単位になる
+description: 1つの PR で終わる大きさの作業。issue-loop スキル（.claude/skills/issue-loop/SKILL.md）が進める単位になる
 body:
   - type: markdown
     attributes:
@@ -11,7 +11,7 @@ body:
     id: background
     attributes:
       label: 背景
-      description: なぜこの作業が要るか。関係する機能や画面
+      description: なぜこの作業が要るか。不具合なら、再現の手順と結果
     validations:
       required: true
 
@@ -19,7 +19,7 @@ body:
     id: requirements
     attributes:
       label: 要件
-      description: 作るもの、変えるもの。ファイルや API の名前が分かっていれば書く
+      description: 作るもの、変えるもの。ファイル、関数、オプションの名前が分かっていれば書く
     validations:
       required: true
 
@@ -50,4 +50,4 @@ body:
     id: references
     attributes:
       label: 参照する設計文書
-      description: docs/design/ の文書と章
+      description: docs/architecture.md の章、docs/adr/ の ADR、docs/development.md の節
