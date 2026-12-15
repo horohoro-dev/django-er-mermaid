@@ -54,7 +54,7 @@ DJANGO_SECRET_KEY=dev uv run python manage.py test
 
 - まだ公開していない変更は、次のバージョンの節に足します。出力が変わる変更は「出力が変わる変更」の小見出しに分けます。
 - テストや開発用の文書だけの変更は書きません。
-- バージョンを上げるときは、`pyproject.toml` の `version` を変え、`uv lock` で `uv.lock` を合わせます。PyPI への公開とタグ付けは人が行います。
+- バージョンを上げるときは、`pyproject.toml` の `version` と `django_er_mermaid/__init__.py` の `__version__` をそろえて変え、`uv lock` で `uv.lock` を合わせます。PyPI への公開とタグ付けは人が行います。
 
 CHANGELOG は sdist に入れません（[ADR-0009](adr/0009-sdist-contents.md)）。
 

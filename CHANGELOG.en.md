@@ -17,11 +17,11 @@ The same models now produce different output than in 0.1.0. If you keep the gene
 
 - A `"`, `|` or line break in `help_text` broke the ER diagram and the data dictionary table. In the ER diagram, `"` becomes `'` and line breaks become spaces. In the data dictionary, `|` becomes `\|` and line breaks become `<br>`.
 - Passing an app label that does not exist to `-a` now stops with an error that names the label, and no file is written. Previously the app was skipped silently, and an existing file was overwritten with incomplete output. Empty items such as the trailing one in `-a data,` are ignored.
-- The help text of `-j` now matches what it does: console warnings are in Japanese, and with `-w` the warnings in the Markdown are in Japanese too.
+- The help text of `-j` now matches what it does. With `-j`, each warning printed to the console is in Japanese even without `-w`. With `-w`, the warnings in the Markdown are in Japanese too. The console header (`Found N deprecation warning(s):`) stays in English.
 
 ### Other
 
-- The sdist published to PyPI now contains only the package, the READMEs, LICENSE and `pyproject.toml`. The wheel contents are unchanged.
+- The sdist published to PyPI now contains only the package, the READMEs, LICENSE, `pyproject.toml`, and the files the build tool adds itself (`PKG-INFO`, `.gitignore`). The sample apps, tests and documents used for development are left out. The wheel contents are unchanged.
 
 ## [0.1.0]
 
