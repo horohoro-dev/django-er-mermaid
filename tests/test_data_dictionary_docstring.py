@@ -17,6 +17,5 @@ class DataDictionaryDocstringTest(SimpleTestCase):
         output = run_generate_er("-a", "contenttypes")
 
         self.assertNotIn(
-            "ContentType(id, app_label, model)",
-            _section_after_heading(output, "## ContentType"),
+            "ContentType(", _section_after_heading(output, "## ContentType")
         )
