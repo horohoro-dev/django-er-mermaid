@@ -28,7 +28,7 @@ uv run python manage.py generate_er -w -j
 
 2 つ目のコマンドは `docs/er-diagram.md` に書き出します。このファイルは生成物なので `.gitignore` で除外しています。
 
-同じ名前のモデルの出力は、`-a` で両方のアプリを指定して確かめます。
+サンプルアプリの `data` と `catalog` には、同じ名前のモデル `Tag` があります。`-a` を付けない実行では両方のアプリが対象になるので、`Tag` は `data_Tag` と `catalog_Tag` の 2 つに分かれて出ます。`-a data` のように片方のアプリだけを指定すると、名前が重ならないので `Tag` のまま出ます。
 
 ```bash
 uv run python manage.py generate_er --to-stdout -a data,catalog

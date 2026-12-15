@@ -289,16 +289,7 @@ class Command(BaseCommand):
 
             # Get relations directly from model fields
             for field in model._meta.get_fields():
-                # Skip GenericForeignKey/GenericRelation
-                if self._is_generic_field(field):
-                    continue
-
-                # Only process ForeignKey, OneToOneField, ManyToManyField
-                if not hasattr(field, "related_model") or field.related_model is None:
-                    continue
-
-                # Skip reverse relations (via related_name)
-                if not hasattr(field, "attname") and not hasattr(field, "m2m_field_name"):
+                if not self._is_forward_relation(field):
                     continue
 
                 related_model_name = self._entity_name(
