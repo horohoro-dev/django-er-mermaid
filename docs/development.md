@@ -48,6 +48,16 @@ DJANGO_SECRET_KEY=dev uv run python manage.py test
 
 テストは `tests/` に置き、話題ごとに `tests/test_<話題>.py` というファイルに分けます。コマンドの出力は `tests/helpers.py` の `run_generate_er` で取得します。コマンドはデータベースに問い合わせないので、テストクラスは `SimpleTestCase` を使います。
 
+## 変更履歴
+
+利用者から見た変化（出力、オプション、配布物）は、`CHANGELOG.md`（日本語）と `CHANGELOG.en.md`（英語）に書きます。2 つは同じ構成に保ち、片方を直したらもう片方も直します。
+
+- まだ公開していない変更は、次のバージョンの節に足します。出力が変わる変更は「出力が変わる変更」の小見出しに分けます。
+- テストや開発用の文書だけの変更は書きません。
+- バージョンを上げるときは、`pyproject.toml` の `version` と `django_er_mermaid/__init__.py` の `__version__` をそろえて変え、`uv lock` で `uv.lock` を合わせます。PyPI への公開とタグ付けは人が行います。
+
+CHANGELOG は sdist に入れません（[ADR-0009](adr/0009-sdist-contents.md)）。
+
 ## サンプルアプリの内容
 
 ### `data`
