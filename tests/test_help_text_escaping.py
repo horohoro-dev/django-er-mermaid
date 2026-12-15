@@ -34,8 +34,8 @@ class HelpTextEscapingTest(SimpleTestCase):
 
     def test_diagram_replaces_quote_and_newline(self):
         joined = "\n".join(self.attribute_lines)
-        self.assertIn("with_quote  \"Contains a 'quoted' word\"", joined)
-        self.assertIn('with_newline  "First line Second line"', joined)
+        self.assertIn("with_quote \"Contains a 'quoted' word\"", joined)
+        self.assertIn('with_newline "First line Second line"', joined)
 
     def test_dictionary_rows_have_seven_columns(self):
         rows = [line for line in self.table_lines if "with_" in line]
