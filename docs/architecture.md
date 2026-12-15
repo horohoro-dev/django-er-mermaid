@@ -48,7 +48,7 @@ flowchart TD
 
 ### 4.1 対象アプリの決定（`_parse_apps`）
 
-- `-a` 指定時: カンマで分割し、前後の空白を除いたアプリラベルの一覧を使います。
+- `-a` 指定時: カンマで分割し、前後の空白を除いたアプリラベルの一覧を使います。空の要素（`data,` の末尾など）は捨てます。
 - 省略時（`_get_all_project_apps`）: `apps.get_app_configs()` の全アプリから、`EXCLUDED_APPS`（`admin`、`auth`、`contenttypes`、`sessions`、`messages`、`staticfiles`）と `django_er_mermaid` 自身を除きます。
 - `handle` の最初（`Target apps:` を表示する前）に `_validate_app_labels` が、各ラベルを `apps.get_app_config` で確かめます。存在しないラベルが 1 つでもあれば、存在しないラベルをすべて含む `CommandError` を送出して終わります。メッセージには、モジュール名ではなくアプリラベルで指定することも書きます。出力ファイルはこの時点では書き出されません。
 
