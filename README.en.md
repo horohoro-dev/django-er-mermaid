@@ -55,6 +55,8 @@ python manage.py generate_er -a app1,app2,app3
 
 If `-a` is omitted, all apps are scanned except Django's built-in apps (`admin`, `auth`, `contenttypes`, `sessions`, `messages`, `staticfiles`) and this package itself.
 
+Pass app labels (such as `auth`), not module names (such as `django.contrib.auth`), to `-a`. If any label does not exist, the command stops with an error that names the unknown labels, and no file is written.
+
 ### Deprecation Warnings
 
 ```bash
