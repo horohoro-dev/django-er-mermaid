@@ -13,6 +13,7 @@
 | [0005](0005-deprecation-warnings-opt-in-bilingual.md) | 非推奨パターンの警告を Markdown へは任意で含め、日英で出す | 承認 |
 | [0006](0006-documentation-language.md) | ドキュメントは日本語を既定にし、英語版も用意する | 承認 |
 | [0007](0007-many-to-many-as-relation-only.md) | 多対多をリレーションだけで表し、属性とデータ辞書の行には出さない | 承認 |
+| [0008](0008-entity-name-for-duplicate-models.md) | 同じ名前のモデルはアプリラベルを付けたエンティティ名にする | 承認 |
 | [0009](0009-sdist-contents.md) | sdist に配布に要るものだけを入れる | 承認 |
 
 ## 新しい ADR の追加
