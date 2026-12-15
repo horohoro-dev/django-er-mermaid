@@ -340,8 +340,7 @@ class Command(BaseCommand):
 
             # Model header
             lines.append(f"## {model_name}\n")
-            # Django gives a model without a docstring one that starts with the class name
-            if doc_string and not doc_string.startswith(model.__name__):
+            if doc_string and not doc_string.startswith(f"{model.__name__}("):
                 lines.append(f"{doc_string}\n")
 
             # Table header
