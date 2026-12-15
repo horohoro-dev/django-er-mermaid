@@ -9,7 +9,6 @@
 **/.idea/
 **/.vscode/
 **/*.swp
-**/.claude/
 
 # OS
 .DS_Store
@@ -23,7 +22,5 @@ dist/
 .env.local
 
 # root
-/AGENTS.md
-/CLAUDE.md
 # generate_er の既定の出力先（生成物はコミットしない）
 /docs/er-diagram.md
