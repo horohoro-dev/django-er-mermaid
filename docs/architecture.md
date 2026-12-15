@@ -105,7 +105,7 @@ flowchart TD
 ### 4.5 データ辞書の生成（`_generate_data_dictionary`）
 
 - モデル名の昇順で並べ、モデルごとに `## モデル名` の見出しを付けます。
-- モデルの docstring を説明文として出します。ただし docstring がモデル名で始まる場合は出しません。Django は docstring のないモデルに `ModelName(id, name, ...)` という docstring を自動で付けます。この自動の docstring を説明文と取り違えないための条件です。
+- モデルの docstring を説明文として出します。ただし docstring が `モデル名(` で始まる場合は出しません。Django は docstring のないモデルに `ModelName(id, name, ...)` という docstring を自動で付けます。この自動の docstring を説明文と取り違えないための条件です。`Author model` のようにモデル名で始まっても `(` が続かない docstring は、人が書いた説明文として出します。
 - 対象フィールドの条件は ER 図と同じです。
 - PK、FK、Null、Unique の各列は、該当すれば `✓` を入れます。
 
