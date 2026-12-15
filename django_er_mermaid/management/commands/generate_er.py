@@ -16,6 +16,7 @@ Usage:
 """
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -181,6 +182,28 @@ class Command(BaseCommand):
         """Check if field is GenericForeignKey or GenericRelation."""
         return isinstance(field, (GenericForeignKey, GenericRelation))
 
+    def _is_forward_relation(self, field) -> bool:
+        if self._is_generic_field(field):
+            return False
+        if getattr(field, "related_model", None) is None:
+            return False
+        return hasattr(field, "attname") or hasattr(field, "m2m_field_name")
+
+    def _find_duplicate_names(self, models) -> set[str]:
+        """Class names shared by more than one model among `models` and the models they reference."""
+        involved = set(models)
+        for model in models:
+            for field in model._meta.get_fields():
+                if self._is_forward_relation(field):
+                    involved.add(field.related_model)
+        counts = Counter(model.__name__ for model in involved)
+        return {name for name, count in counts.items() if count > 1}
+
+    def _entity_name(self, model, duplicate_names: set[str]) -> str:
+        if model.__name__ in duplicate_names:
+            return f"{model._meta.app_label}_{model.__name__}"
+        return model.__name__
+
     def _check_deprecations(self, app_names: list[str], japanese: bool = False) -> list[DeprecationWarning]:
         """Detect deprecated patterns in models."""
         warnings = []
@@ -247,11 +270,12 @@ class Command(BaseCommand):
     def _generate_mermaid_with_helptext(self, app_names: list[str] | None) -> str:
         """Generate Mermaid ER diagram with help_text annotations."""
         models = self._get_models(app_names)
+        duplicate_names = self._find_duplicate_names(models)
         lines = ["```mermaid", "erDiagram"]
 
         # Entity definitions
         for model in models:
-            model_name = model.__name__
+            model_name = self._entity_name(model, duplicate_names)
             lines.append(f"    {model_name} {{")
 
             for field in model._meta.get_fields():
@@ -285,23 +309,16 @@ class Command(BaseCommand):
         seen_relationships = set()
 
         for model in models:
-            model_name = model.__name__
+            model_name = self._entity_name(model, duplicate_names)
 
             # Get relations directly from model fields
             for field in model._meta.get_fields():
-                # Skip GenericForeignKey/GenericRelation
-                if self._is_generic_field(field):
+                if not self._is_forward_relation(field):
                     continue
 
-                # Only process ForeignKey, OneToOneField, ManyToManyField
-                if not hasattr(field, "related_model") or field.related_model is None:
-                    continue
-
-                # Skip reverse relations (via related_name)
-                if not hasattr(field, "attname") and not hasattr(field, "m2m_field_name"):
-                    continue
-
-                related_model_name = field.related_model.__name__
+                related_model_name = self._entity_name(
+                    field.related_model, duplicate_names
+                )
                 field_name = field.name
 
                 # Key for duplicate check (sorted to treat both directions as same)
@@ -336,15 +353,18 @@ class Command(BaseCommand):
     def _generate_data_dictionary(self, app_names: list[str] | None) -> str:
         """Generate data dictionary (handles GenericForeignKey)."""
         models = self._get_models(app_names)
+        duplicate_names = self._find_duplicate_names(models)
         lines = ["# Data Dictionary\n"]
 
-        for model in sorted(models, key=lambda m: m.__name__):
-            model_name = model.__name__
+        for model in sorted(
+            models, key=lambda m: self._entity_name(m, duplicate_names)
+        ):
+            model_name = self._entity_name(model, duplicate_names)
             doc_string = (model.__doc__ or "").strip()
 
             # Model header
             lines.append(f"## {model_name}\n")
-            if doc_string and not doc_string.startswith(f"{model_name}("):
+            if doc_string and not doc_string.startswith(f"{model.__name__}("):
                 lines.append(f"{doc_string}\n")
 
             # Table header
