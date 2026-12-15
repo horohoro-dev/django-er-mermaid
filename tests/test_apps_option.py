@@ -5,6 +5,8 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase
 
+from tests.helpers import run_generate_er
+
 
 class UnknownAppLabelTest(SimpleTestCase):
     def test_unknown_label_raises_command_error(self):
@@ -22,3 +24,8 @@ class UnknownAppLabelTest(SimpleTestCase):
 
             self.assertIn("nosuchapp", str(ctx.exception))
             self.assertFalse(output.exists())
+
+    def test_empty_pieces_between_commas_are_ignored(self):
+        output = run_generate_er("-a", "data, ,")
+
+        self.assertIn("Target apps: data\n", output)

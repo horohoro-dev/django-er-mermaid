@@ -125,7 +125,7 @@ class Command(BaseCommand):
     def _parse_apps(self, apps_arg: str | None) -> list[str]:
         if not apps_arg:
             return self._get_all_project_apps()
-        return [i.strip() for i in apps_arg.split(",")]
+        return [label for i in apps_arg.split(",") if (label := i.strip())]
 
     def _validate_app_labels(self, app_names: list[str]) -> None:
         unknown = []
