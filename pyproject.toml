@@ -50,5 +50,14 @@ Repository = "https://github.com/horohoro-dev/django-er-mermaid"
 [tool.hatch.build.targets.wheel]
 packages = ["django_er_mermaid"]
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "/django_er_mermaid",
+    "/README.md",
+    "/README.en.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
+
 [tool.pyright]
 typeCheckingMode = "off"

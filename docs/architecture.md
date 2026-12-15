@@ -16,7 +16,7 @@ Django の管理コマンド `generate_er` を 1 つ提供するパッケージ�
 
 | パス | 役割 |
 |------|------|
-| `django_er_mermaid/` | 配布するパッケージ本体。wheel に含まれるのはこのディレクトリだけです（`pyproject.toml` の `tool.hatch.build.targets.wheel`） |
+| `django_er_mermaid/` | 配布するパッケージ本体。wheel に含まれるのはこのディレクトリだけです（`pyproject.toml` の `tool.hatch.build.targets.wheel`）。sdist に含まれるのは、このディレクトリと `README.md`、`README.en.md`、`LICENSE`、`pyproject.toml` です（`tool.hatch.build.targets.sdist`、[ADR-0009](adr/0009-sdist-contents.md)） |
 | `django_er_mermaid/management/commands/generate_er.py` | 管理コマンドの実装。ロジックはすべてこのファイルにあります |
 | `config/` | 動作確認用の Django プロジェクト設定 |
 | `data/` | 動作確認用のサンプルアプリ。フィールド型、リレーション、非推奨パターン、アンチパターンを一通り含むモデルを置いています |
