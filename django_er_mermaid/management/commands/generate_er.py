@@ -287,6 +287,10 @@ class Command(BaseCommand):
                 if not hasattr(field, "attname"):
                     continue
 
+                # ManyToManyField has no column; it appears only as a relationship
+                if field.many_to_many:
+                    continue
+
                 col_name = field.attname
                 data_type = self._get_field_data_type(field)
                 help_text = getattr(field, "help_text", "") or ""
@@ -378,6 +382,10 @@ class Command(BaseCommand):
 
                 # Skip reverse relation fields
                 if not hasattr(field, "attname"):
+                    continue
+
+                # ManyToManyField has no column; it appears only as a relationship
+                if field.many_to_many:
                     continue
 
                 col_name = field.attname
