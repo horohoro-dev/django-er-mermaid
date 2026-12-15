@@ -9,7 +9,7 @@
 
 ## 決定
 
-Michael Nygard 氏の形式を簡略化した ADR を `docs/adr/` に Markdown で置きます。
+ADR（Architecture Decision Record、アーキテクチャ決定記録）を `docs/adr/` に Markdown で置きます。書式は Michael Nygard 氏の形式を簡略化したものです。
 
 - ファイル名は `4 桁の連番-短い説明.md` とします。
 - 本文は日本語で書きます。
