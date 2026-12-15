@@ -15,7 +15,7 @@ ER 図とデータ辞書には各カラムの型を載せます。型の表し�
 
 - 実際のテーブル定義に近い型が出るため、DB 設計書として読めます。
 - 同じモデルでも、バックエンドによって出力が変わります。たとえば `DateTimeField` は SQLite では `text`、PostgreSQL では `timestamp_with_time_zone` です。本番と同じバックエンドの設定で実行する必要があります。
-- `ManyToManyField` のように対応するカラムがないフィールドは `manytomanyfield` と表示されます。
+- `ManyToManyField` のように対応するカラムがないフィールドは `manytomanyfield` と表示されます。この項目は [ADR-0007](0007-many-to-many-as-relation-only.md) により置き換えました。`ManyToManyField` は属性に出さず、リレーションだけで表します。
 - 実行時に `DATABASES` の設定が要ります。ただしクエリは発行しないので、データベースサーバーにつながらなくても動きます。
 
 ## 検討した代替案
