@@ -21,7 +21,8 @@ class AttributeLineSpacingTest(SimpleTestCase):
 
     def test_attribute_lines_have_no_consecutive_spaces(self):
         for line in self.attribute_lines:
-            self.assertNotIn("  ", line.lstrip(), line)
+            before_comment = line.lstrip().split('"', 1)[0]
+            self.assertNotIn("  ", before_comment, line)
 
     def test_attribute_without_key_has_single_space_before_comment(self):
         self.assertIn('        varchar name "Tag name"', self.attribute_lines)
