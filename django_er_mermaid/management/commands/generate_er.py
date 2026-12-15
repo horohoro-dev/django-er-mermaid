@@ -21,7 +21,7 @@ from pathlib import Path
 
 from django.apps import apps
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 from django.db.models import ForeignKey
 from django.db.models.fields.related import OneToOneField
@@ -128,7 +128,20 @@ class Command(BaseCommand):
     def _parse_apps(self, apps_arg: str | None) -> list[str]:
         if not apps_arg:
             return self._get_all_project_apps()
-        return [i.strip() for i in apps_arg.split(",")]
+        return [label for i in apps_arg.split(",") if (label := i.strip())]
+
+    def _validate_app_labels(self, app_names: list[str]) -> None:
+        unknown = []
+        for app_name in app_names:
+            try:
+                apps.get_app_config(app_name)
+            except LookupError:
+                unknown.append(app_name)
+        if unknown:
+            raise CommandError(
+                f"Unknown app label(s): {', '.join(unknown)}. "
+                "Specify apps by app label (e.g. 'auth'), not by module name (e.g. 'django.contrib.auth')."
+            )
 
     def _get_models(self, app_names: list[str] | None):
         """Get models from specified apps (handles GenericForeignKey)."""
@@ -374,6 +387,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         app_names = self._parse_apps(options["apps"])
+        self._validate_app_labels(app_names)
         output_path = self._get_output_path(options["output"], options["to_stdout"])
         include_warnings = options["include_warnings"]
         japanese = options["japanese"]
