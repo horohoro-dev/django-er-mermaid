@@ -157,11 +157,11 @@ class Command(BaseCommand):
         return field.__class__.__name__.lower()
 
     def _escape_for_mermaid(self, text: str) -> str:
-        """Mermaid の属性コメントに入れられるよう、二重引用符と改行を置き換える。"""
+        """Mermaid の erDiagram の属性コメントは、二重引用符の中に `"` と改行を書けない。"""
         return NEWLINE_PATTERN.sub(" ", str(text).replace('"', "'"))
 
     def _escape_for_table_cell(self, text: str) -> str:
-        """Markdown の表のセルに入れられるよう、`|` と改行を置き換える。"""
+        """Markdown の表では、`|` は列の区切りになり、改行は行の終わりになる。"""
         return NEWLINE_PATTERN.sub("<br>", str(text).replace("|", "\\|"))
 
     def _is_generic_field(self, field) -> bool:
