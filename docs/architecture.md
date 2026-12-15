@@ -50,7 +50,7 @@ flowchart TD
 
 - `-a` 指定時: カンマで分割し、前後の空白を除いたアプリラベルの一覧を使います。
 - 省略時（`_get_all_project_apps`）: `apps.get_app_configs()` の全アプリから、`EXCLUDED_APPS`（`admin`、`auth`、`contenttypes`、`sessions`、`messages`、`staticfiles`）と `django_er_mermaid` 自身を除きます。
-- 存在しないラベルを指定しても、エラーにはなりません。`_get_models` が `LookupError` を捕まえて何もしないので、そのアプリは出力に入りません。コンソールの `Target apps:` の行には、指定したラベルがそのまま出ます。
+- `handle` の最初（`Target apps:` を表示する前）に `_validate_app_labels` が、各ラベルを `apps.get_app_config` で確かめます。存在しないラベルが 1 つでもあれば、存在しないラベルをすべて含む `CommandError` を送出して終わります。メッセージには、モジュール名ではなくアプリラベルで指定することも書きます。出力ファイルはこの時点では書き出されません。
 
 除外はアプリラベル（`AppConfig.label`）で判定します。サードパーティアプリ（`rest_framework` など）は除外されません。出力に入れたくなければ `-a` で対象を指定します。
 

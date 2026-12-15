@@ -55,6 +55,8 @@ python manage.py generate_er -a app1,app2,app3
 
 `-a` を省略すると、Django 標準アプリ（`admin`、`auth`、`contenttypes`、`sessions`、`messages`、`staticfiles`）とこのパッケージ自身を除いた、すべてのアプリが対象になります。
 
+`-a` には、モジュール名（`django.contrib.auth` など）ではなく、アプリラベル（`auth` など）を指定します。存在しないラベルが 1 つでもあると、ファイルを書き出さずに、そのラベルを示すエラーで終わります。
+
 ### 非推奨パターンの警告
 
 ```bash
