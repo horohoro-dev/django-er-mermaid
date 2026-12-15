@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-er-mermaid"
-version = "0.1.0"
+version = "0.2.0"
 description = "Generate Mermaid ER diagrams and data dictionaries from Django models"
 readme = "README.md"
 license = "MIT"
@@ -49,6 +49,15 @@ Repository = "https://github.com/horohoro-dev/django-er-mermaid"
 
 [tool.hatch.build.targets.wheel]
 packages = ["django_er_mermaid"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/django_er_mermaid",
+    "/README.md",
+    "/README.en.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
 
 [tool.pyright]
 typeCheckingMode = "off"

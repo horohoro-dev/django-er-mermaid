@@ -16,10 +16,11 @@ Django の管理コマンド `generate_er` を 1 つ提供するパッケージ�
 
 | パス | 役割 |
 |------|------|
-| `django_er_mermaid/` | 配布するパッケージ本体。wheel に含まれるのはこのディレクトリだけです（`pyproject.toml` の `tool.hatch.build.targets.wheel`） |
+| `django_er_mermaid/` | 配布するパッケージ本体。wheel に含まれるのはこのディレクトリだけです（`pyproject.toml` の `tool.hatch.build.targets.wheel`）。sdist に含まれるのは、このディレクトリと `README.md`、`README.en.md`、`LICENSE`、`pyproject.toml` です。ほかに、hatch が自動で入れる `PKG-INFO` と `.gitignore` も入ります（`tool.hatch.build.targets.sdist`、[ADR-0009](adr/0009-sdist-contents.md)） |
 | `django_er_mermaid/management/commands/generate_er.py` | 管理コマンドの実装。ロジックはすべてこのファイルにあります |
 | `config/` | 動作確認用の Django プロジェクト設定 |
 | `data/` | 動作確認用のサンプルアプリ。フィールド型、リレーション、非推奨パターン、アンチパターンを一通り含むモデルを置いています |
+| `catalog/` | 動作確認用の 2 つ目のサンプルアプリ。`data` と同じ名前のモデル `Tag` を置き、名前が重なったときの出力を確かめます |
 | `data/management/commands/generate_er.py` | 初期の版のコマンド。パッケージ版と同じ名前です。Django は `INSTALLED_APPS` で先に書かれたアプリのコマンドを優先するので、実際に動くのは `django_er_mermaid` 側です（[開発ガイド](development.md#既知の課題)を参照） |
 | `main.py` | `uv init` が生成したひな形。コマンドとは無関係です |
 | `manage.py` | 動作確認用プロジェクトの管理スクリプト |
@@ -48,9 +49,9 @@ flowchart TD
 
 ### 4.1 対象アプリの決定（`_parse_apps`）
 
-- `-a` 指定時: カンマで分割し、前後の空白を除いたアプリラベルの一覧を使います。
+- `-a` 指定時: カンマで分割し、前後の空白を除いたアプリラベルの一覧を使います。空の要素（`data,` の末尾など）は捨てます。
 - 省略時（`_get_all_project_apps`）: `apps.get_app_configs()` の全アプリから、`EXCLUDED_APPS`（`admin`、`auth`、`contenttypes`、`sessions`、`messages`、`staticfiles`）と `django_er_mermaid` 自身を除きます。
-- 存在しないラベルを指定しても、エラーにはなりません。`_get_models` が `LookupError` を捕まえて何もしないので、そのアプリは出力に入りません。コンソールの `Target apps:` の行には、指定したラベルがそのまま出ます。
+- `handle` の最初（`Target apps:` を表示する前）に `_validate_app_labels` が、各ラベルを `apps.get_app_config` で確かめます。存在しないラベルが 1 つでもあれば、存在しないラベルをすべて含む `CommandError` を送出して終わります。メッセージには、モジュール名ではなくアプリラベルで指定することも書きます。出力ファイルはこの時点では書き出されません。
 
 除外はアプリラベル（`AppConfig.label`）で判定します。サードパーティアプリ（`rest_framework` など）は除外されません。出力に入れたくなければ `-a` で対象を指定します。
 
@@ -64,7 +65,7 @@ flowchart TD
 
 1. `field.cast_db_type(connection)` で、接続中のバックエンドにおける DB 型を取得します。
 2. Mermaid の属性型は空白を含められないため、小文字にして空白を `_` に置き換え、`(` 以降（`varchar(255)` の長さ指定など）を取り除きます。
-3. 取得できない場合（`None` や例外）は、フィールドクラス名を小文字にしたもの（例: `manytomanyfield`）を使います。
+3. 取得できない場合（`None` や例外）は、フィールドクラス名を小文字にしたもの（例: `MyField` なら `myfield`）を使います。
 
 | フィールド | SQLite | PostgreSQL |
 |------------|--------|------------|
@@ -74,18 +75,28 @@ flowchart TD
 
 ### 4.4 ER 図の生成（`_generate_mermaid_with_helptext`）
 
+#### エンティティ名
+
+エンティティ名にはモデルのクラス名を使います。ただし、クラス名が同じモデルが複数あるときは、そのモデルだけ `アプリラベル_モデル名`（例: `data_Tag`、`catalog_Tag`）にします（[ADR-0008](adr/0008-entity-name-for-duplicate-models.md)）。
+
+- 重なりは `_find_duplicate_names` が、出力するモデルと、それらのリレーションの参照先のモデルを合わせた集合で判定します。参照先には対象アプリの外のモデル（`auth.User` など）も含みます。
+- 名前は `_entity_name` が決めます。エンティティ、リレーションの両端、データ辞書の見出しと並び順は、すべてこの名前を使います。
+
+同じモデルでも、対象アプリによって名前が変わります。`data.Tag` は `-a data` では `Tag`、`-a data,catalog` では `data_Tag` です。
+
 #### エンティティ
 
-モデル名をエンティティ名とし、`get_fields()` が返すフィールドのうち、次の両方を満たすものを属性として並べます。
+各エンティティには、`get_fields()` が返すフィールドのうち、次のすべてを満たすものを属性として並べます。
 
 - `GenericForeignKey` でも `GenericRelation` でもない
 - `attname` を持つ（逆参照のフィールドは `attname` を持たないので、ここで除かれる）
+- `ManyToManyField` ではない（対応するカラムがないため。関係は次のリレーションで表し、自動で作られる中間テーブルはエンティティにしない。[ADR-0007](adr/0007-many-to-many-as-relation-only.md)）
 
-属性の書式は `型 カラム名 キー "help_text"` です。
+属性の書式は `型 カラム名 キー "help_text"` です。キーと `help_text` は、該当しなければ省き、残った要素を空白 1 つでつなぎます。
 
 - カラム名には `attname` を使います。外部キーは `author_id` のように `_id` 付きになります。
 - キーは主キーなら `PK`、`related_model` を持てば `FK`、両方なら `PK,FK` です。
-- `help_text` があれば二重引用符で囲んでコメントにします。
+- `help_text` があれば二重引用符で囲んでコメントにします。コメントの中の `"` は `'` に、改行（`\r\n`、`\n`、`\r`）は空白 1 つに置き換えます。
 
 #### リレーション
 
@@ -100,14 +111,15 @@ flowchart TD
 
 子の側を常に `}o`（0 件以上）とするのは、子の最小件数をデータベースの制約で強制できないためです。
 
-一対一と多対多では、2 つのモデル名を名前順に並べた組とフィールド名が同じ行を、2 回目からは出力しません。
+一対一と多対多では、2 つのエンティティ名を名前順に並べた組とフィールド名が同じ行を、2 回目からは出力しません。
 
 ### 4.5 データ辞書の生成（`_generate_data_dictionary`）
 
-- モデル名の昇順で並べ、モデルごとに `## モデル名` の見出しを付けます。
-- モデルの docstring を説明文として出します。ただし docstring がモデル名で始まる場合は出しません。Django は docstring のないモデルに `ModelName(id, name, ...)` という docstring を自動で付けます。この自動の docstring を説明文と取り違えないための条件です。
+- エンティティ名の昇順で並べ、モデルごとに `## エンティティ名` の見出しを付けます。見出しは ER 図のエンティティ名と同じで、名前が重なるモデルは `## アプリラベル_モデル名` になります。並びは大文字と小文字を区別した文字コード順なので、`catalog_Tag` のように小文字で始まる名前は後ろに来ます。
+- モデルの docstring を説明文として出します。ただし docstring が `クラス名(` で始まる場合は出しません。Django は docstring のないモデルに `ModelName(id, name, ...)` という docstring を自動で付けます。この自動の docstring を説明文と取り違えないための条件です。`Author model` のようにクラス名で始まっても `(` が続かない docstring は、人が書いた説明文として出します。判定にはエンティティ名ではなくクラス名を使うので、名前が重なるモデルでも同じように判定します。
 - 対象フィールドの条件は ER 図と同じです。
 - PK、FK、Null、Unique の各列は、該当すれば `✓` を入れます。
+- Description の列には `help_text` を入れます。表の列がずれないよう、`|` は `\|` に、改行（`\r\n`、`\n`、`\r`）は `<br>` に置き換えます。
 
 ### 4.6 非推奨パターンの検出（`_check_deprecations`）
 
@@ -129,15 +141,13 @@ Markdown は次の順で連結します。
 ```mermaid ... ```
 ---
 # Data Dictionary
-## モデル名 ...
+## エンティティ名 ...
 ````
 
 ファイル出力では親ディレクトリを自動で作り、UTF-8 で書き込みます。
 
 ## 5. 制約と既知の挙動
 
-- `ManyToManyField` も `attname` を持つため、エンティティの属性とデータ辞書に 1 行ずつ出ます。型は `cast_db_type` が `None` を返すので `manytomanyfield` になり、キーは `FK` です。実際のテーブルには該当カラムはなく、中間テーブルもエンティティとしては出力されません。
-- `help_text` に二重引用符が含まれると、Mermaid の構文が壊れます。エスケープ処理はありません。
-- `help_text` に `|` が含まれると、データ辞書の表が崩れます。
-- エンティティとリレーションは、モデルのクラス名だけで識別します。別アプリに同名のモデルがあると、ER 図上で 1 つにまとまってしまいます。
+- 自動で作られる多対多の中間テーブルは、エンティティとして出力されません。`through` で明示した中間モデルは通常のモデルとして出力されます。
+- 非推奨パターンの警告では、名前が重なるモデルにもアプリラベルを付けず、クラス名だけを表示します。
 - `help_text` が遅延翻訳文字列（`gettext_lazy`）の場合は、コマンド実行時の言語で文字列化されます。
