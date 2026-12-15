@@ -34,6 +34,14 @@ uv run python manage.py generate_er -w -j
 uv run ruff check .
 ```
 
+## テスト
+
+```bash
+DJANGO_SECRET_KEY=dev uv run python manage.py test
+```
+
+テストは `tests/` に置き、話題ごとに `tests/test_<話題>.py` というファイルに分けます。コマンドの出力は `tests/helpers.py` の `run_generate_er` で取得します。コマンドはデータベースに問い合わせないので、テストクラスは `SimpleTestCase` を使います。
+
 ## サンプルアプリ `data` の内容
 
 `data/models.py` は、コマンドの出力を確かめるためのモデル集です。区分ごとに次のモデルがあります。
@@ -59,6 +67,5 @@ uv run ruff check .
 - `data/management/commands/generate_er.py` は初期の版のコマンドが残ったものです。同名のパッケージ版が優先されるため使われていません。
 - `generate_er.py` の docstring にある `--stdout` は、実際のオプション名 `--to-stdout` と食い違っています。
 - `generate_er.py` のデータクラス `DeprecationWarning` は、Python 組み込みの `DeprecationWarning` と同じ名前です。
-- テストがありません（`data/tests.py` は空）。
 - `uv run ruff check .` で、`data/` の未使用 import が 4 件指摘されます。
 - `pyproject.toml` の `readme` は `README.md`（日本語）を指しています。PyPI に公開すると説明文は日本語で表示されます（[ADR-0006](adr/0006-documentation-language.md)）。
