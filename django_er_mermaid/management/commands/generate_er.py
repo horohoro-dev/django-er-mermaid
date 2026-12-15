@@ -346,7 +346,7 @@ class Command(BaseCommand):
 
                 col_name = field.attname
                 data_type = self._get_field_data_type(field)
-                pk ="✓" if field.primary_key else ""
+                pk = "✓" if field.primary_key else ""
                 fk = "✓" if hasattr(field, "related_model") and field.related_model else ""
                 null = "✓" if getattr(field, "null", False) else ""
                 unique = "✓" if getattr(field, "unique", False) else ""
