@@ -1,0 +1,141 @@
+# 設計書
+
+django-er-mermaid の構成と処理の流れをまとめます。記載内容は `django_er_mermaid/management/commands/generate_er.py` の現行実装に基づきます。
+
+## 1. 概要
+
+Django の管理コマンド `generate_er` を 1 つ提供するパッケージです。インストール済みアプリのモデル定義を Django のアプリレジストリ（`django.apps.apps`）から読み取り、次の 3 つを Markdown にまとめて出力します。
+
+1. 非推奨パターンの警告（`-w` 指定時のみ）
+2. Mermaid の `erDiagram` 記法による ER 図
+3. データ辞書（モデルごとのフィールド一覧表）
+
+データベースに対してクエリは発行しません。ただし型名の解決には接続中のデータベースバックエンドを使います（[ADR-0003](adr/0003-db-type-from-connection.md)）。
+
+## 2. リポジトリ構成
+
+| パス | 役割 |
+|------|------|
+| `django_er_mermaid/` | 配布するパッケージ本体。wheel に含まれるのはこのディレクトリだけです（`pyproject.toml` の `tool.hatch.build.targets.wheel`） |
+| `django_er_mermaid/management/commands/generate_er.py` | 管理コマンドの実装。ロジックはすべてこのファイルにあります |
+| `config/` | 動作確認用の Django プロジェクト設定 |
+| `data/` | 動作確認用のサンプルアプリ。さまざまなフィールド型・リレーション・非推奨パターン・アンチパターンを網羅したモデルを置いています |
+| `data/management/commands/generate_er.py` | 初期の版のコマンド。パッケージ版と同名ですが、Django は `INSTALLED_APPS` で先に書かれたアプリのコマンドを優先するため、実際に動くのは `django_er_mermaid` 側です（[開発ガイド](development.md#既知の課題)を参照） |
+| `main.py` | `uv init` が生成したひな形。コマンドとは無関係です |
+| `manage.py` | 動作確認用プロジェクトの管理スクリプト |
+
+## 3. コマンドの処理フロー
+
+```mermaid
+flowchart TD
+    A[handle] --> B[_parse_apps<br>対象アプリを決定]
+    B --> C[_get_output_path<br>出力先を決定]
+    C --> D[_check_deprecations<br>非推奨パターンを検出]
+    D --> E{警告あり?}
+    E -- はい --> F[コンソールに警告を表示]
+    E -- いいえ --> G
+    F --> G[_generate_mermaid_with_helptext<br>ER 図を生成]
+    G --> H[_generate_data_dictionary<br>データ辞書を生成]
+    H --> I{-w かつ警告あり?}
+    I -- はい --> J[_generate_warnings_markdown<br>警告表を先頭に追加]
+    I -- いいえ --> K
+    J --> K{出力先}
+    K -- ファイル --> L[親ディレクトリを作成して UTF-8 で書き込み]
+    K -- 標準出力 --> M[stdout に書き出し]
+```
+
+## 4. 各処理の詳細
+
+### 4.1 対象アプリの決定（`_parse_apps`）
+
+- `-a` 指定時: カンマで分割し、前後の空白を除いたアプリラベルの一覧を使います。
+- 省略時（`_get_all_project_apps`）: `apps.get_app_configs()` の全アプリから、`EXCLUDED_APPS`（`admin`、`auth`、`contenttypes`、`sessions`、`messages`、`staticfiles`）と `django_er_mermaid` 自身を除きます。
+- 存在しないラベルを指定した場合は `LookupError` を握りつぶし、そのアプリは単に無視されます。
+
+除外はアプリの「ラベル」で判定します。サードパーティアプリ（`rest_framework` など）は除外されないため、必要に応じて `-a` で絞り込みます。
+
+### 4.2 モデルの取得（`_get_models`）
+
+- `app_config.get_models()` で取得します。抽象モデルはここに含まれません。
+- プロキシモデル（`Meta.proxy = True`）はテーブルを持たないため除外します。
+- 多テーブル継承の子モデルは含まれます。`get_fields()` は親のフィールドも返すため、子エンティティには親のカラムも並びます。
+
+### 4.3 型名の解決（`_get_field_data_type`）
+
+1. `field.cast_db_type(connection)` で、接続中のバックエンドにおける DB 型を取得します。
+2. Mermaid の属性型は空白を含められないため、小文字化して空白を `_` に置き換え、`(` 以降（`varchar(255)` の長さ指定など）を落とします。
+3. 取得できない場合（`None` や例外）は、フィールドクラス名を小文字にしたもの（例: `manytomanyfield`）を使います。
+
+| フィールド | SQLite | PostgreSQL |
+|------------|--------|------------|
+| `BigAutoField` | `integer` | `bigint` |
+| `DateTimeField` | `text`（`datetime` 型を持たないため） | `timestamp_with_time_zone` |
+| `PositiveIntegerField` | `integer_unsigned` | `integer` |
+
+### 4.4 ER 図の生成（`_generate_mermaid_with_helptext`）
+
+**エンティティ**
+
+モデル名をエンティティ名とし、`get_fields()` のうち次を満たすものを属性として並べます。
+
+- `GenericForeignKey` / `GenericRelation` ではない
+- `attname` を持つ（逆参照のフィールドを除くため）
+
+属性の書式は `型 カラム名 キー "help_text"` です。
+
+- カラム名には `attname` を使います。外部キーは `author_id` のように `_id` 付きになります。
+- キーは主キーなら `PK`、`related_model` を持てば `FK`、両方なら `PK,FK` です。
+- `help_text` があれば二重引用符で囲んでコメントにします。
+
+**リレーション**
+
+順方向のリレーション（`ForeignKey`、`OneToOneField`、`ManyToManyField`）ごとに 1 行出力します。左がフィールドを持つ側、右が参照先です。
+
+| 種類 | 条件 | 記法 | 意味 |
+|------|------|------|------|
+| 多対一 | `null=False` | `}o--\|\|` | 子は 0 件以上、親は必ず 1 件 |
+| 多対一 | `null=True` | `}o--o\|` | 子は 0 件以上、親は 0 または 1 件 |
+| 一対一 | | `\|\|--\|\|` | 双方が 1 件 |
+| 多対多 | | `}o--o{` | 双方が 0 件以上 |
+
+子の側を常に `}o`（0 件以上）とするのは、子の最小件数をデータベースの制約で強制できないためです。一対一と多対多は「モデル名の組＋フィールド名」で重複を除いています。
+
+### 4.5 データ辞書の生成（`_generate_data_dictionary`）
+
+- モデル名の昇順で並べ、モデルごとに `## モデル名` の見出しを付けます。
+- モデルの docstring を説明文として出します。ただし docstring がモデル名で始まる場合は出しません。Django は docstring のないモデルに `ModelName(id, name, ...)` という docstring を自動で付けるため、これを除外する目的です。
+- 対象フィールドの条件は ER 図と同じです。
+- PK・FK・Null・Unique の各列は、該当すれば `✓` を入れます。
+
+### 4.6 非推奨パターンの検出（`_check_deprecations`）
+
+| キー | 検出条件 | 推奨 |
+|------|----------|------|
+| `unique_together` | `Meta.unique_together` が空でない | `Meta.constraints` と `UniqueConstraint` |
+| `fk_unique` | `ForeignKey` かつ `OneToOneField` ではなく、`unique=True` | `OneToOneField` |
+
+メッセージは `WARNING_MESSAGES` に英語（`en`）と日本語（`ja`）で持ち、`-j` で日本語を選びます。検出結果はコンソールに常に表示し、`-w` 指定時だけ Markdown にも含めます（[ADR-0005](adr/0005-deprecation-warnings-opt-in-bilingual.md)）。
+
+### 4.7 出力（`handle`）
+
+Markdown は次の順で連結します。
+
+````text
+[非推奨パターンの警告]   ← -w かつ警告ありのときだけ
+---
+# ER Diagram
+```mermaid ... ```
+---
+# Data Dictionary
+## モデル名 ...
+````
+
+ファイル出力では親ディレクトリを自動で作り、UTF-8 で書き込みます。
+
+## 5. 制約と既知の挙動
+
+- `ManyToManyField` も `attname` を持つため、エンティティの属性とデータ辞書に 1 行ずつ出ます。型は `cast_db_type` が `None` を返すので `manytomanyfield` になり、キーは `FK` です。実際のテーブルには該当カラムはなく、中間テーブルもエンティティとしては出力されません。
+- `help_text` に二重引用符が含まれると、Mermaid の構文が壊れます。エスケープ処理はありません。
+- `help_text` に `|` が含まれると、データ辞書の表が崩れます。
+- エンティティ名・リレーションはモデルのクラス名だけで識別します。別アプリに同名のモデルがあると、ER 図上で 1 つにまとまってしまいます。
+- `help_text` が遅延翻訳文字列（`gettext_lazy`）の場合は、コマンド実行時の言語で文字列化されます。

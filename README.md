@@ -1,71 +1,80 @@
 # django-er-mermaid
 
-Generate Mermaid ER diagrams and data dictionaries from Django models.
+**日本語** | [English](README.en.md)
 
-## Features
+Django のモデル定義から、Mermaid 形式の ER 図とデータ辞書を生成します。
 
-- **Mermaid ER Diagram**: Generate ER diagrams in Mermaid syntax with `help_text` annotations
-- **Data Dictionary**: Auto-generate comprehensive data dictionary tables
-- **Deprecation Warnings**: Detect deprecated patterns like `ForeignKey(unique=True)` and `unique_together`
-- **Flexible Output**: Write to file or stdout
+## 特徴
 
-## Installation
+- **Mermaid ER 図**: フィールドの `help_text` を注釈として含めた ER 図を Mermaid 記法で出力します
+- **データ辞書**: モデルごとのフィールド一覧表（型・PK・FK・NULL 可否・一意制約・説明）を自動生成します
+- **非推奨パターンの警告**: `ForeignKey(unique=True)` や `unique_together` などの非推奨な書き方を検出します
+- **出力先を選べる**: ファイルにも標準出力にも書き出せます
+
+> カラムの型は、接続中のデータベースを通して取得します。そのため、使っているデータベース（SQLite、PostgreSQL など）によって表示される型が変わります。下の出力例は PostgreSQL の場合です。
+
+## インストール
 
 ```bash
 pip install django-er-mermaid
 ```
 
-Add `django_er_mermaid` to your `INSTALLED_APPS`:
+`INSTALLED_APPS` に `django_er_mermaid` を追加します。
 
 ```python
 INSTALLED_APPS = [
     'django_er_mermaid',
-    # ... your other apps
+    # ... その他のアプリ
 ]
 ```
 
-## Usage
+## 使い方
 
-### Basic Usage
+### 基本
 
 ```bash
-# Generate ER diagram to docs/er-diagram.md (default)
+# docs/er-diagram.md に ER 図を出力（デフォルト）
 python manage.py generate_er
 
-# Specify output file
+# 出力先のファイルを指定
 python manage.py generate_er -o output.md
 
-# Print to stdout
+# 標準出力に表示
 python manage.py generate_er --to-stdout
 ```
 
-### Target Specific Apps
+### 対象アプリを絞る
 
 ```bash
-# Single app
+# 1 つのアプリ
 python manage.py generate_er -a myapp
 
-# Multiple apps
+# 複数のアプリ（カンマ区切り）
 python manage.py generate_er -a app1,app2,app3
 ```
 
-### Deprecation Warnings
+`-a` を省略すると、Django 標準アプリ（`admin`、`auth`、`contenttypes`、`sessions`、`messages`、`staticfiles`）とこのパッケージ自身を除いた、すべてのアプリが対象になります。
+
+### 非推奨パターンの警告
 
 ```bash
-# Include warnings in markdown output
+# 警告を Markdown にも含める
 python manage.py generate_er -w
 
-# Include warnings in Japanese
+# 警告を日本語で出力する
 python manage.py generate_er -w -j
 ```
 
-Detects the following deprecated patterns:
-- `ForeignKey(unique=True)` � Use `OneToOneField` instead
-- `unique_together` � Use `UniqueConstraint` instead
+次の非推奨パターンを検出します。
 
-## Output Example
+- `ForeignKey(unique=True)` → 代わりに `OneToOneField` を使う
+- `unique_together` → 代わりに `UniqueConstraint` を使う
 
-### ER Diagram (Mermaid)
+警告は `-w` の有無にかかわらずコンソールに表示されます。`-w` を付けると、出力する Markdown の先頭にも警告の表が入ります。
+
+## 出力例
+
+### ER 図（Mermaid）
 
 ```mermaid
 erDiagram
@@ -79,36 +88,46 @@ erDiagram
         bigint user_id FK
         text bio "User biography"
     }
-    User ||--|| Profile : "user"
+    Profile ||--|| User : "user"
 ```
 
-### Data Dictionary
+### データ辞書
+
+#### User
 
 | Field | Type | PK | FK | Null | Unique | Description |
 |-------|------|----|----|------|--------|-------------|
-| id | bigint |  |  |  |  |  |
-| username | varchar |  |  |  |  | Username for login |
+| id | bigint | ✓ |  |  |  |  |
+| username | varchar |  |  |  | ✓ | Username for login |
 | email | varchar |  |  |  |  | Email address |
 
-## Options
+生成されるデータ辞書の見出し（Field、Type など）は英語のままです。
 
-| Option | Short | Description |
-|--------|-------|-------------|
-| `--apps` | `-a` | Target apps (comma-separated). Default: all project apps |
-| `--output` | `-o` | Output file path. Default: `docs/er-diagram.md` |
-| `--to-stdout` |  | Print to stdout instead of file |
-| `--include-warnings` | `-w` | Include deprecation warnings in markdown |
-| `--japanese` | `-j` | Output warnings in Japanese (requires `-w`) |
+## オプション
 
-## Requirements
+| オプション | 短縮形 | 説明 |
+|------------|--------|------|
+| `--apps` | `-a` | 対象アプリ（カンマ区切り）。省略時はプロジェクトのすべてのアプリ |
+| `--output` | `-o` | 出力ファイルのパス。省略時は `docs/er-diagram.md` |
+| `--to-stdout` |  | ファイルではなく標準出力に表示する |
+| `--include-warnings` | `-w` | 非推奨パターンの警告を Markdown に含める |
+| `--japanese` | `-j` | 警告を日本語で出力する（コンソール表示と、`-w` 指定時の Markdown） |
 
-- Python >= 3.13
-- Django >= 5.0
+## ドキュメント
 
-## License
+- [設計書](docs/architecture.md)
+- [ADR（アーキテクチャ決定記録）](docs/adr/README.md)
+- [開発ガイド](docs/development.md)
 
-MIT License - see [LICENSE](LICENSE) for details.
+## 動作要件
 
-## Credits
+- Python 3.13 以上
+- Django 5.0 以上
 
-This project was inspired by [django-erd-generator](https://pypi.org/project/django-erd-generator/) by Andryo Marzuki.
+## ライセンス
+
+MIT ライセンスです。詳しくは [LICENSE](LICENSE) を参照してください。
+
+## クレジット
+
+このプロジェクトは、Andryo Marzuki 氏の [django-erd-generator](https://pypi.org/project/django-erd-generator/) を参考にしています。
