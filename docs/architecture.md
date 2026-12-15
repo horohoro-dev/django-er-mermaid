@@ -81,7 +81,7 @@ flowchart TD
 - `GenericForeignKey` でも `GenericRelation` でもない
 - `attname` を持つ（逆参照のフィールドは `attname` を持たないので、ここで除かれる）
 
-属性の書式は `型 カラム名 キー "help_text"` です。
+属性の書式は `型 カラム名 キー "help_text"` です。キーと `help_text` は、該当しなければ省き、残った要素を空白 1 つでつなぎます。
 
 - カラム名には `attname` を使います。外部キーは `author_id` のように `_id` 付きになります。
 - キーは主キーなら `PK`、`related_model` を持てば `FK`、両方なら `PK,FK` です。

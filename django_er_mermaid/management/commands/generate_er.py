@@ -10,7 +10,7 @@ Django Management Command to generate Mermaid ER diagrams with help_text and dat
 Usage:
     python manage.py generate_er                # Output to docs/er-diagram.md
     python manage.py generate_er -o output.md   # Output to specified file
-    python manage.py generate_er --stdout       # Print to stdout
+    python manage.py generate_er --to-stdout    # Print to stdout
     python manage.py generate_er -a app1,app2   # Target multiple apps
     python manage.py generate_er -w             # Include warnings in markdown
 """
@@ -109,7 +109,7 @@ class Command(BaseCommand):
             "-j",
             "--japanese",
             action="store_true",
-            help="Output warnings in Japanese (requires -w).",
+            help="Output warnings in Japanese (console, and the markdown when combined with -w).",
         )
 
     def _get_all_project_apps(self) -> list[str]:
@@ -262,9 +262,8 @@ class Command(BaseCommand):
 
                 # Add help_text as comment
                 comment = f'"{self._escape_for_mermaid(help_text)}"' if help_text else ""
-                lines.append(
-                    f"        {data_type} {col_name} {pk_mark} {comment}".rstrip()
-                )
+                parts = [data_type, col_name, pk_mark, comment]
+                lines.append("        " + " ".join(part for part in parts if part))
 
             lines.append("    }")
 

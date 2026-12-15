@@ -66,7 +66,6 @@ DJANGO_SECRET_KEY=dev uv run python manage.py test
 設計上の制約は[設計書の「制約と既知の挙動」](architecture.md#5-制約と既知の挙動)にまとめています。それ以外に、リポジトリ上で気づいた点を挙げます。
 
 - `data/management/commands/generate_er.py` は初期の版のコマンドが残ったものです。同名のパッケージ版が優先されるため使われていません。
-- `generate_er.py` の docstring にある `--stdout` は、実際のオプション名 `--to-stdout` と食い違っています。
 - `generate_er.py` のデータクラス `DeprecationWarning` は、Python 組み込みの `DeprecationWarning` と同じ名前です。
 - `uv run ruff check .` で、`data/` の未使用 import が 4 件指摘されます。
 - `pyproject.toml` の `readme` は `README.md`（日本語）を指しています。PyPI に公開すると説明文は日本語で表示されます（[ADR-0006](adr/0006-documentation-language.md)）。
