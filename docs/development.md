@@ -1,0 +1,64 @@
+# 開発ガイド
+
+## セットアップ
+
+[uv](https://docs.astral.sh/uv/) を使います。Python のバージョンは `.python-version`（3.13）で固定しています。
+
+```bash
+uv sync --extra dev
+```
+
+動作確認用プロジェクト（`config/`）は `SECRET_KEY` を環境変数 `DJANGO_SECRET_KEY` から読みます。
+
+```bash
+export DJANGO_SECRET_KEY=dev
+```
+
+## 動作確認
+
+サンプルアプリ `data` に対してコマンドを実行します。
+
+```bash
+uv run python manage.py generate_er --to-stdout
+```
+
+```bash
+uv run python manage.py generate_er -w -j
+```
+
+2 つ目のコマンドは `docs/er-diagram.md` に書き出します。このファイルは生成物なので `.gitignore` で除外しています。
+
+## Lint
+
+```bash
+uv run ruff check .
+```
+
+## サンプルアプリ `data` の内容
+
+`data/models.py` は、コマンドの出力を確かめるためのモデル集です。区分ごとに次のモデルがあります。
+
+| 区分 | 主なモデル |
+|------|------------|
+| 基本的なリレーション | `Tag`、`Category`（自己参照）、`Author`、`Article`、`Profile`（一対一） |
+| 多対多 | `ArticleTag`、`Book`、`BookTag`（明示的な中間テーブル）、`UserFollow`（`symmetrical=False`） |
+| フィールド型の網羅 | `AllFieldTypes`、`MoreFieldTypes`、`UUIDModel`、`CustomPKModel`、`BigAutoPKModel`、`SmallAutoPKModel`、`GeneratedFieldModel` |
+| オプション・Meta | `FieldOptionsModel`、`MetaOptionsModel`、`EmptyModel`、`ModelWithLongName` |
+| 汎用リレーション | `Attachment`、`ArticleWithAttachments`、`UserActivity` |
+| 継承 | `TimestampMixin`（抽象）、`Post`、`Place` と `Restaurant`（多テーブル）、`PublishedArticle`（プロキシ） |
+| `on_delete` の種類 | `OnDeleteCascade`、`OnDeleteProtect`、`OnDeleteSetNull`、`OnDeleteSetDefault`、`OnDeleteDoNothing` |
+| 非推奨パターン | `DeprecatedForeignKeyUnique`、`DeprecatedUniqueTogether` |
+| アンチパターン | `AntiPattern*`（繰り返しカラム、EAV、巨大テーブル、循環参照、論理削除、文字列による多態、float の金額、カンマ区切りリスト、インデックス不足など） |
+
+アンチパターンのモデルは今のところ検出対象ではなく、出力の見え方を確かめるために置いています。
+
+## 既知の課題
+
+設計上の制約は[設計書の「制約と既知の挙動」](architecture.md#5-制約と既知の挙動)にまとめています。それ以外に、リポジトリ上で気づいた点を挙げます。
+
+- `data/management/commands/generate_er.py` は初期の版のコマンドが残ったものです。同名のパッケージ版が優先されるため使われていません。
+- `generate_er.py` の docstring にある `--stdout` は、実際のオプション名 `--to-stdout` と食い違っています。
+- `generate_er.py` のデータクラス `DeprecationWarning` は、Python 組み込みの `DeprecationWarning` と同じ名前です。
+- テストがありません（`data/tests.py` は空）。
+- `uv run ruff check .` で、`data/` の未使用 import が 4 件指摘されます。
+- `pyproject.toml` の `readme` は `README.md`（日本語）を指しています。PyPI に公開すると説明文は日本語で表示されます（[ADR-0006](adr/0006-documentation-language.md)）。
